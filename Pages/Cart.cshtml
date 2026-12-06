@@ -1,0 +1,79 @@
+@page
+@model CartModel
+@{
+    ViewData["Title"] = "Giỏ hàng";
+    var t = Model.Totals;
+}
+
+<a class="btn btn-link link-secondary text-decoration-none px-0" asp-page="/Index">← Tiếp tục mua sắm</a>
+<h1 class="h2 fw-bold mb-4">Giỏ hàng (@t.Count)</h1>
+
+@if (Model.Lines.Count == 0)
+{
+    <div class="card border-0 shadow-sm text-center py-5">
+        <div class="card-body">
+            <h2 class="h4">Giỏ hàng đang trống</h2>
+            <p class="text-body-secondary">Chọn một chiếc laptop phù hợp với bạn nhé.</p>
+            <a class="btn btn-dark" asp-page="/Index">Xem sản phẩm</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <ul class="list-group shadow-sm">
+                @for (var i = 0; i < Model.Lines.Count; i++)
+                {
+                    var line = Model.Lines[i];
+                    var p = line.Product;
+                    <li class="list-group-item d-flex flex-wrap align-items-center gap-3 py-3 border-0 border-bottom">
+                        <div class="thumb" style="background:@p.Background"><img src="~/images/products/@p.Image" alt="@p.Name"></div>
+                        <div class="flex-grow-1" style="min-width:160px;flex-basis:0">
+                            <div class="fw-semibold">@p.Name</div>
+                            <div class="small text-body-secondary">@p.Brand · @p.Cpu · @p.Ram GB RAM · @p.Storage</div>
+                            <div class="small">@p.Price.Vnd()</div>
+                        </div>
+                        <form method="post" asp-page-handler="Quantity" class="input-group" style="width:130px">
+                            <input type="hidden" name="index" value="@i" />
+                            <button class="btn btn-outline-secondary" name="delta" value="-1" aria-label="Giảm số lượng">−</button>
+                            <span class="form-control text-center">@line.Quantity</span>
+                            <button class="btn btn-outline-secondary" name="delta" value="1" aria-label="Tăng số lượng">+</button>
+                        </form>
+                        <div class="text-end" style="min-width:120px">
+                            <div class="fw-semibold">@line.LineTotal.Vnd()</div>
+                            <form method="post" asp-page-handler="Remove">
+                                <input type="hidden" name="index" value="@i" />
+                                <button class="btn btn-link btn-sm link-danger p-0">Xóa</button>
+                            </form>
+                        </div>
+                    </li>
+                }
+            </ul>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 fw-bold">Tóm tắt đơn hàng</h2>
+                    <partial name="_OrderSummary" model="t" />
+
+                    <form method="post" asp-page-handler="Coupon" class="mt-2">
+                        <label class="form-label small text-body-secondary" for="coupon">Mã giảm giá</label>
+                        <div class="input-group">
+                            <input class="form-control" id="coupon" name="code" placeholder="Thử LAPTOP5 hoặc GIAM500K" value="@t.Coupon">
+                            <button class="btn btn-outline-dark" type="submit">Áp dụng</button>
+                        </div>
+                        @if (Model.CouponMessage is not null)
+                        {
+                            <div class="small mt-1 @(Model.CouponOk ? "text-success" : "text-danger")">@Model.CouponMessage</div>
+                        }
+                    </form>
+
+                    <p class="small text-body-secondary mt-3">Miễn phí vận chuyển cho đơn từ @CartService.FreeShipFrom.Vnd().</p>
+                    <a class="btn btn-dark btn-lg w-100" asp-page="/Checkout">Tiến hành thanh toán</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}

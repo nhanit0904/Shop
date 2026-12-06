@@ -1,0 +1,169 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Cửa hàng laptop";
+    var returnUrl = Request.Path + Request.QueryString;
+}
+
+<div class="row g-4">
+    <!-- ===== Cột trái: tiêu đề + bộ lọc ===== -->
+    <aside class="col-lg-3" aria-label="Bộ lọc">
+        <div class="col-head">
+            <h1 class="h3 fw-bold mb-0">@(string.IsNullOrWhiteSpace(Model.Q) ? "Tất cả laptop" : $"Kết quả cho “{Model.Q}”")</h1>
+            <p class="text-body-secondary mb-0">@Model.Products.Count sản phẩm</p>
+        </div>
+
+        <form id="filterForm" method="get" class="card border-0 shadow-sm">
+            <div class="card-body d-flex flex-column gap-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h2 class="h5 fw-bold mb-0">Bộ lọc</h2>
+                    <a class="btn btn-link btn-sm link-secondary p-0" asp-page="/Index">Xóa tất cả</a>
+                </div>
+
+                <div>
+                    <h3 class="h6 fw-semibold">Thương hiệu</h3>
+                    @foreach (var b in ProductRepository.Brands)
+                    {
+                        var id = "brand-" + b.Replace(" ", "");
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="@id" name="brands" value="@b" checked="@Model.Brands.Contains(b)" data-autosubmit>
+                            <label class="form-check-label d-flex w-100" for="@id">@b<span class="ms-auto text-body-secondary small">@ProductRepository.All.Count(p => p.Brand == b)</span></label>
+                        </div>
+                    }
+                </div>
+
+                <div>
+                    <h3 class="h6 fw-semibold">Nhu cầu</h3>
+                    <div class="d-flex flex-wrap gap-2">
+                        @for (var i = 0; i < IndexModel.CategoryOptions.Length; i++)
+                        {
+                            var (v, l) = IndexModel.CategoryOptions[i];
+                            <input type="radio" class="btn-check" name="category" id="cat-@i" value="@v" checked="@(Model.Category == v)" data-autosubmit>
+                            <label class="btn btn-sm rounded-pill btn-outline-dark" for="cat-@i">@l</label>
+                        }
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="h6 fw-semibold">Khoảng giá</h3>
+                    @foreach (var (v, l) in IndexModel.PriceOptions)
+                    {
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="price" id="price-@v" value="@v" checked="@(Model.Price == v)" data-autosubmit>
+                            <label class="form-check-label" for="price-@v">@l</label>
+                        </div>
+                    }
+                </div>
+
+                <div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="h6 fw-semibold">RAM tối thiểu</h3>
+                        @if (Model.Ram is not null)
+                        {
+                            <label class="btn btn-link btn-sm link-secondary p-0 mb-2" for="ram-any">Bỏ chọn</label>
+                        }
+                    </div>
+                    <input type="radio" class="btn-check" name="ram" id="ram-any" value="" checked="@(Model.Ram is null)" data-autosubmit>
+                    <div class="row row-cols-2 g-2">
+                        @foreach (var n in IndexModel.RamOptions)
+                        {
+                            <div class="col">
+                                <input type="radio" class="btn-check" name="ram" id="ram-@n" value="@n" checked="@(Model.Ram == n)" data-autosubmit>
+                                <label class="btn w-100 btn-outline-dark" for="ram-@n">@n GB+</label>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <noscript><button class="btn btn-dark w-100">Áp dụng</button></noscript>
+            </div>
+        </form>
+    </aside>
+
+    <!-- ===== Cột phải: tìm kiếm + sắp xếp + danh sách sản phẩm ===== -->
+    <section class="col-lg-9" aria-label="Danh sách sản phẩm">
+        <!-- Tìm kiếm (trái) và sắp xếp (phải) — gửi qua filterForm để giữ bộ lọc -->
+        <div class="col-head d-flex flex-wrap justify-content-between gap-3">
+            <div class="input-group shadow-sm rounded-pill overflow-hidden bg-white search-wrap" role="search">
+                <label for="q" class="visually-hidden">Tìm kiếm sản phẩm</label>
+                <span class="input-group-text bg-white border-0 ps-3" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398l3.85 3.85a1 1 0 0 0 1.415-1.414zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/></svg>
+                </span>
+                <input id="q" name="q" form="filterForm" class="form-control border-0 shadow-none" type="search"
+                       placeholder="Tìm MacBook, Dell, RTX 4060, gaming…" value="@Model.Q" autocomplete="off">
+                <button class="btn btn-dark px-4" type="submit" form="filterForm">Tìm kiếm</button>
+            </div>
+            <div class="d-flex align-items-center gap-2 ms-auto">
+                <label for="sort" class="text-body-secondary small text-nowrap">Sắp xếp</label>
+                <select class="form-select shadow-sm" id="sort" name="sort" form="filterForm" data-autosubmit style="min-width:200px">
+                    @foreach (var (v, l) in IndexModel.SortOptions)
+                    {
+                        <option value="@v" selected="@(Model.Sort == v)">@l</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        @if (Model.Products.Count == 0)
+        {
+            <div class="card border-0 shadow-sm text-center py-5">
+                <div class="card-body">
+                    <h2 class="h4">Không tìm thấy sản phẩm phù hợp</h2>
+                    <p class="text-body-secondary">Thử từ khóa khác hoặc bỏ bớt bộ lọc.</p>
+                    <a class="btn btn-outline-dark" asp-page="/Index">Xóa bộ lọc</a>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-4">
+                @foreach (var p in Model.Products)
+                {
+                    <div class="col">
+                        <form method="post" asp-page-handler="Add" class="card h-100 border-0 shadow-sm product-card overflow-hidden">
+                            <input type="hidden" name="id" value="@p.Id" />
+                            <input type="hidden" name="returnUrl" value="@returnUrl" />
+
+                            <div class="product-pic" style="background:@p.Background">
+                                @if (p.OldPrice is not null)
+                                {
+                                    <span class="badge text-bg-danger">-@p.DiscountPercent%</span>
+                                }
+                                else if (p.IsNew)
+                                {
+                                    <span class="badge text-bg-dark">Mới</span>
+                                }
+                                <img src="~/images/products/@p.Image" alt="@p.Name" loading="lazy">
+                            </div>
+
+                            <div class="card-body d-flex flex-column gap-2">
+                                <div class="d-flex justify-content-between small text-body-secondary">
+                                    <span>@p.Brand · @p.Category</span><span>★ @p.Rating.ToString("0.0")</span>
+                                </div>
+                                <h3 class="h6 fw-bold mb-0">@p.Name</h3>
+
+                                <ul class="spec-list list-unstyled small mb-0" aria-label="Thông số @p.Name">
+                                    <li><span>CPU</span>@p.Cpu</li>
+                                    <li><span>RAM</span>@p.Ram GB</li>
+                                    <li><span>Ổ cứng</span>@p.Storage</li>
+                                    <li><span>Màn hình</span>@p.Screen</li>
+                                    <li><span>Card đồ họa</span>@p.Gpu</li>
+                                    <li><span>Trọng lượng</span>@p.Weight.ToString("0.00") kg</li>
+                                </ul>
+
+                                <div class="mt-auto d-flex align-items-baseline gap-2">
+                                    <span class="fs-5 fw-semibold">@p.Price.Vnd()</span>
+                                    @if (p.OldPrice is not null)
+                                    {
+                                        <s class="small text-body-secondary">@p.OldPrice.Value.Vnd()</s>
+                                    }
+                                </div>
+                                <button class="btn btn-dark w-100" type="submit">Thêm vào giỏ</button>
+                            </div>
+                        </form>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+</div>

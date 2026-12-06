@@ -1,0 +1,6 @@
+@model string
+@{ var returnUrl = Context.Request.Query["ReturnUrl"].ToString(); }
+<ul class="nav nav-pills nav-fill bg-light rounded-3 p-1 mb-4">
+    <li class="nav-item"><a class="nav-link @(Model == "login" ? "active" : "link-secondary")" asp-page="/Account/Login" asp-route-returnUrl="@returnUrl">Đăng nhập</a></li>
+    <li class="nav-item"><a class="nav-link @(Model == "register" ? "active" : "link-secondary")" asp-page="/Account/Register" asp-route-returnUrl="@returnUrl">Đăng ký</a></li>
+</ul>

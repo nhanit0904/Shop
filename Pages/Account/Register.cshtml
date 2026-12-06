@@ -1,0 +1,50 @@
+@page
+@model LaptopStore.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = "Đăng ký";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4 p-md-5">
+                <h1 class="h3 fw-bold">Tạo tài khoản</h1>
+                <p class="text-body-secondary">Đăng ký để theo dõi đơn hàng và nhận ưu đãi.</p>
+
+                <partial name="_AuthTabs" model="@("register")" />
+
+                <form method="post" novalidate class="d-flex flex-column gap-3">
+                    <input type="hidden" asp-for="ReturnUrl" />
+                    <div>
+                        <label class="form-label" asp-for="Input.FullName">Họ và tên</label>
+                        <input class="form-control" asp-for="Input.FullName" autocomplete="name" placeholder="Nguyễn Văn A">
+                        <span class="text-danger small" asp-validation-for="Input.FullName"></span>
+                    </div>
+                    <div>
+                        <label class="form-label" asp-for="Input.Email">Email</label>
+                        <input class="form-control" asp-for="Input.Email" autocomplete="email" placeholder="ban@email.com">
+                        <span class="text-danger small" asp-validation-for="Input.Email"></span>
+                    </div>
+                    <div>
+                        <label class="form-label" asp-for="Input.Password">Mật khẩu</label>
+                        <input class="form-control" asp-for="Input.Password" autocomplete="new-password" placeholder="Tối thiểu 8 ký tự">
+                        <span class="text-danger small" asp-validation-for="Input.Password"></span>
+                    </div>
+                    <div>
+                        <label class="form-label" asp-for="Input.ConfirmPassword">Nhập lại mật khẩu</label>
+                        <input class="form-control" asp-for="Input.ConfirmPassword" autocomplete="new-password">
+                        <span class="text-danger small" asp-validation-for="Input.ConfirmPassword"></span>
+                    </div>
+                    <div>
+                        <div class="form-check">
+                            <input class="form-check-input" asp-for="Input.Agree">
+                            <label class="form-check-label" asp-for="Input.Agree">Tôi đồng ý với Điều khoản sử dụng</label>
+                        </div>
+                        <span class="text-danger small" asp-validation-for="Input.Agree"></span>
+                    </div>
+                    <button class="btn btn-dark btn-lg w-100" type="submit">Đăng ký</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

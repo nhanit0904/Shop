@@ -1,0 +1,10 @@
+@model CartTotals
+<ul class="list-group list-group-flush">
+    <li class="list-group-item d-flex justify-content-between px-0"><span class="text-body-secondary">Tạm tính</span><span>@Model.SubTotal.Vnd()</span></li>
+    @if (Model.Discount > 0)
+    {
+        <li class="list-group-item d-flex justify-content-between px-0"><span class="text-body-secondary">Giảm giá (@Model.Coupon)</span><span class="text-success">−@Model.Discount.Vnd()</span></li>
+    }
+    <li class="list-group-item d-flex justify-content-between px-0"><span class="text-body-secondary">Phí vận chuyển</span><span>@(Model.Shipping > 0 ? Model.Shipping.Vnd() : "Miễn phí")</span></li>
+    <li class="list-group-item d-flex justify-content-between align-items-baseline px-0"><span class="fw-semibold">Tổng cộng</span><span class="fs-4 fw-bold">@Model.Total.Vnd()</span></li>
+</ul>

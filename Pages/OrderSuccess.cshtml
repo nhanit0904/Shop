@@ -1,0 +1,28 @@
+@page
+@{
+    ViewData["Title"] = "Đặt hàng thành công";
+    var code = TempData["OrderCode"] as string;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm text-center">
+            <div class="card-body p-5">
+                @if (code is null)
+                {
+                    <h1 class="h4">Không có đơn hàng nào vừa được đặt.</h1>
+                }
+                else
+                {
+                    <div class="rounded-circle bg-success text-white d-inline-flex align-items-center justify-content-center mb-3" style="width:64px;height:64px;font-size:2rem" aria-hidden="true">✓</div>
+                    <h1 class="h3 fw-bold">Đặt hàng thành công!</h1>
+                    <p class="text-body-secondary">
+                        Mã đơn hàng <strong class="text-body">#@code</strong> · Tổng tiền <strong class="text-body">@TempData["OrderTotal"]</strong><br>
+                        Thanh toán: @TempData["OrderPayment"]. Chúng tôi sẽ gọi xác nhận và giao hàng trong 2–4 ngày.
+                    </p>
+                }
+                <a class="btn btn-dark" asp-page="/Index">Tiếp tục mua sắm</a>
+            </div>
+        </div>
+    </div>
+</div>

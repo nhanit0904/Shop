@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#757f9a"/><stop offset="1" stop-color="#d7dde8"/></linearGradient>
+    <linearGradient id="base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9b0b8"/><stop offset="1" stop-color="#00000055"/></linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="#ffffff"/>
+  <ellipse cx="400" cy="492" rx="320" ry="18" fill="#000" opacity=".10"/>
+  <!-- Màn hình -->
+  <rect x="170" y="80" width="460" height="300" rx="16" fill="#a9b0b8"/>
+  <rect x="186" y="96" width="428" height="268" rx="6" fill="url(#scr)"/>
+  <circle cx="400" cy="88" r="3" fill="#111" opacity=".6"/>
+  <text x="400" y="222" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="44" font-weight="700" fill="#fff" opacity=".95">MSI</text>
+  <text x="400" y="262" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" fill="#fff" opacity=".85">i5 · 8GB · 512GB</text>
+  <!-- Thân máy -->
+  <path d="M120 384 H680 L720 452 Q722 466 706 466 H94 Q78 466 80 452 Z" fill="#a9b0b8"/>
+  <path d="M120 384 H680 L720 452 Q722 466 706 466 H94 Q78 466 80 452 Z" fill="url(#base)" opacity=".35"/>
+  <rect x="330" y="384" width="140" height="8" rx="4" fill="#000" opacity=".25"/>
+  <rect x="80" y="458" width="640" height="8" rx="4" fill="#e60012" opacity=".9"/>
+  <!-- Tên model -->
+  <text x="400" y="545" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="600" fill="#222">Modern 14</text>
+</svg>

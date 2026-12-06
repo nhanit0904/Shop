@@ -1,0 +1,61 @@
+﻿@inject CartService Cart
+@{
+    var count = Cart.Totals().Count;
+    var user = User.Identity?.IsAuthenticated == true ? User.Identity.Name ?? "" : null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Laptop Store</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <nav class="navbar navbar-expand bg-white border-bottom sticky-top">
+        <div class="container flex-wrap gap-2">
+            <a class="navbar-brand brand" asp-page="/Index">LAPTOP<span>STORE</span></a>
+
+            <div class="d-flex align-items-center gap-2 ms-auto">
+                @if (user is not null)
+                {
+                    <span class="d-inline-flex align-items-center gap-2 fw-medium">
+                        <span class="avatar">@(user.Length > 0 ? char.ToUpper(user[0]) : '?')</span>
+                        <span class="d-none d-sm-inline">@user</span>
+                    </span>
+                    <form method="post" asp-page="/Account/Logout" class="d-inline">
+                        <button class="btn btn-link link-secondary text-decoration-none" type="submit">Đăng xuất</button>
+                    </form>
+                }
+                else
+                {
+                    <a class="btn btn-outline-dark" asp-page="/Account/Login">Đăng nhập</a>
+                }
+                <a class="btn btn-dark position-relative" asp-page="/Cart">
+                    Giỏ hàng <span class="badge rounded-pill text-bg-danger ms-1">@count</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container py-4 mb-5">
+        @RenderBody()
+    </main>
+
+    <footer class="border-top bg-white py-4">
+        <div class="container small text-body-secondary d-flex flex-wrap justify-content-between gap-2">
+            <span>&copy; 2026 Laptop Store — Đồ án Phát triển Web (ASP.NET Core Razor Pages)</span>
+            <span>Ảnh sản phẩm là hình minh họa; giá và thông số chỉ mang tính tham khảo cho mục đích học tập.</span>
+        </div>
+    </footer>
+
+    <div class="toast-box @(TempData["Toast"] is not null ? "show" : "")" id="toast">
+        <div class="bg-dark text-white rounded-3 px-3 py-2 small" role="status" aria-live="polite">@TempData["Toast"]</div>
+    </div>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

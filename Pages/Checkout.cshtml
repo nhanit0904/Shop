@@ -1,0 +1,88 @@
+@page
+@model CheckoutModel
+@{
+    ViewData["Title"] = "Thanh toán";
+    var t = Model.Totals;
+}
+
+<a class="btn btn-link link-secondary text-decoration-none px-0" asp-page="/Cart">← Quay lại giỏ hàng</a>
+<h1 class="h2 fw-bold mb-4">Thanh toán</h1>
+
+<form method="post" novalidate class="row g-4">
+    <div class="col-lg-8 d-flex flex-column gap-4">
+        <!-- 1. Thông tin giao hàng -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h5 fw-bold mb-3">1. Thông tin giao hàng</h2>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label" asp-for="Input.FullName"></label>
+                        <input class="form-control" asp-for="Input.FullName" autocomplete="name">
+                        <span class="text-danger small" asp-validation-for="Input.FullName"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" asp-for="Input.Phone"></label>
+                        <input class="form-control" asp-for="Input.Phone" type="tel" autocomplete="tel" placeholder="09xx xxx xxx">
+                        <span class="text-danger small" asp-validation-for="Input.Phone"></span>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" asp-for="Input.Address"></label>
+                        <input class="form-control" asp-for="Input.Address" autocomplete="street-address" placeholder="Số nhà, tên đường, phường/xã">
+                        <span class="text-danger small" asp-validation-for="Input.Address"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" asp-for="Input.City">Tỉnh / Thành phố</label>
+                        <select class="form-select" asp-for="Input.City" asp-items="@(new SelectList(CheckoutModel.Cities))"></select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" asp-for="Input.Note">Ghi chú (tùy chọn)</label>
+                        <input class="form-control" asp-for="Input.Note" placeholder="Giao giờ hành chính…">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Phương thức thanh toán -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4 d-flex flex-column gap-2">
+                <h2 class="h5 fw-bold mb-2">2. Phương thức thanh toán</h2>
+                @foreach (var (v, l, d) in CheckoutModel.PaymentMethods)
+                {
+                    <label class="pay-option border rounded-3 p-3 d-flex align-items-center gap-3">
+                        <input class="form-check-input mt-0" type="radio" name="Input.PaymentMethod" value="@v" checked="@(Model.Input.PaymentMethod == v)">
+                        <span><span class="fw-semibold d-block">@l</span><span class="small text-body-secondary">@d</span></span>
+                    </label>
+                }
+                <span class="text-danger small" asp-validation-for="Input.PaymentMethod"></span>
+
+                <div class="bg-light rounded-3 p-3 small" data-pay-panel="bank">
+                    Ngân hàng: <strong>[TÊN NGÂN HÀNG]</strong><br>Số tài khoản: <strong>[SỐ TÀI KHOẢN]</strong><br>Nội dung: <strong>LAPTOP + số điện thoại</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tóm tắt đơn -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 fw-bold">Đơn hàng (@t.Count)</h2>
+                @foreach (var line in Model.Lines)
+                {
+                    <div class="d-flex justify-content-between gap-2 small py-1">
+                        <span>@line.Product.Name × @line.Quantity</span>
+                        <span class="text-nowrap">@line.LineTotal.Vnd()</span>
+                    </div>
+                }
+                <hr>
+                <partial name="_OrderSummary" model="t" />
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="text-danger small mb-2" role="alert">Vui lòng kiểm tra lại các thông tin còn thiếu.</div>
+                }
+                <button class="btn btn-dark btn-lg w-100" type="submit">Đặt hàng · @t.Total.Vnd()</button>
+                <p class="small text-body-secondary mt-2 mb-0">Đây là bản demo, không có giao dịch thật nào được thực hiện.</p>
+            </div>
+        </div>
+    </div>
+</form>
